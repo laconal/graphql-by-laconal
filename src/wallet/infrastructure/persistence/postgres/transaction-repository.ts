@@ -26,19 +26,19 @@ export class PostgresTransactionRepository implements TransactionPort {
         status: data.status,
       },
     });
-    return PostgresTransactionRepository.to_domain(row);
+    return transaction_to_domain(row);
   }
+}
 
-  private static to_domain(row: TransactionRow): Transaction {
-    return new Transaction({
-      id: row.id,
-      type: row.type,
-      fromAccountId: row.fromAccountId,
-      toAccountId: row.toAccountId,
-      amount: Money.from(row.amount.toString()),
-      status: row.status,
-      createdAt: row.createdAt,
-      updatedAt: row.updatedAt,
-    });
-  }
+export function transaction_to_domain(row: TransactionRow): Transaction {
+  return new Transaction({
+    id: row.id,
+    type: row.type,
+    fromAccountId: row.fromAccountId,
+    toAccountId: row.toAccountId,
+    amount: Money.from(row.amount.toString()),
+    status: row.status,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  });
 }

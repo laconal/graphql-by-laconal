@@ -9,6 +9,7 @@ export * from './invalid-account-number.error.js';
 export * from './invalid-currency.error.js';
 export * from './same-account-transfer.error.js';
 export * from './account-not-found.error.js';
+export * from './ambiguous-user-name.error.js';
 export * from './insufficient-funds.error.js';
 export * from './balance-limit-exceeded.error.js';
 export * from './negative-balance.error.js';

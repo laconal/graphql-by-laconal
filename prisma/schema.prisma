@@ -21,9 +21,7 @@ model User {
   id         Int       @id @default(autoincrement())
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
-  firstname  String    @db.VarChar(255)
-  lastname   String    @db.VarChar(255)
-  middlename String?   @db.VarChar(255)
+  name       String    @db.VarChar(255)
   email      String    @unique
   accounts   Account[]
 

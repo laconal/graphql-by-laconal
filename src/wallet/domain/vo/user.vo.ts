@@ -8,55 +8,41 @@ const maxNameLength = 255;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export interface UserProps {
-  firstname: string;
-  lastname: string;
-  middlename?: string | null;
+  name: string;
   email: string;
 }
 
 /** The person who holds an account. Compared by value, not by id. */
 export class User {
-  readonly firstname: string;
-  readonly lastname: string;
-  readonly middlename: string | null;
+  readonly name: string;
   readonly email: string;
 
-  private constructor(props: Required<UserProps>) {
-    this.firstname = props.firstname;
-    this.lastname = props.lastname;
-    this.middlename = props.middlename;
+  private constructor(props: UserProps) {
+    this.name = props.name;
     this.email = props.email;
   }
 
   static create(props: UserProps): User {
-    const middlename = props.middlename?.trim() || null;
     return new User({
-      firstname: User.validate_name(props.firstname, 'firstname'),
-      lastname: User.validate_name(props.lastname, 'lastname'),
-      middlename:
-        middlename === null
-          ? null
-          : User.validate_name(middlename, 'middlename'),
+      name: User.validate_name(props.name),
       email: User.validate_email(props.email),
     });
   }
 
   equals(other: User): boolean {
-    return (
-      this.firstname === other.firstname &&
-      this.lastname === other.lastname &&
-      this.middlename === other.middlename &&
-      this.email === other.email
-    );
+    return this.name === other.name && this.email === other.email;
   }
 
-  private static validate_name(value: string, field: string): string {
+  private static validate_name(value: string): string {
     const name = value.trim();
     if (name.length === 0) {
-      throw new EmptyUserNameError({ field });
+      throw new EmptyUserNameError({ field: 'name' });
     }
     if (name.length > maxNameLength) {
-      throw new UserNameTooLongError({ field, maxLength: maxNameLength });
+      throw new UserNameTooLongError({
+        field: 'name',
+        maxLength: maxNameLength,
+      });
     }
     return name;
   }

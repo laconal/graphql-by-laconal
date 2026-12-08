@@ -12,9 +12,7 @@ interface AccountRow {
   account_number: string;
   currency: string;
   balance: string;
-  firstname: string;
-  lastname: string;
-  middlename: string | null;
+  name: string;
   email: string;
 }
 
@@ -47,9 +45,7 @@ export class PostgresAccountRepository implements AccountPort {
              a.account_number::text AS account_number,
              a.currency,
              a.balance::text AS balance,
-             u.firstname,
-             u.lastname,
-             u.middlename,
+             u.name,
              u.email
       FROM accounts a
       JOIN users u ON u.id = a.user_id
@@ -78,9 +74,7 @@ export class PostgresAccountRepository implements AccountPort {
       currency: row.currency,
       balance: Money.from(row.balance),
       holder: User.create({
-        firstname: row.firstname,
-        lastname: row.lastname,
-        middlename: row.middlename,
+        name: row.name,
         email: row.email,
       }),
     });
