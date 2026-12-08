@@ -7,45 +7,74 @@ datasource db {
   provider = "postgresql"
 }
 
+// Prisma has no abstract models or model inheritance, so the base fields
+// (id, created_at, updated_at) are repeated in every model.
+//
+// Constraints Prisma cannot express are added by hand in the migration:
+// - accounts.account_number: its BIGSERIAL sequence is limited to 14 digits
+//   and a CHECK keeps manually set numbers in that range;
+// - transactions: CHECK from_account <> to_account, CHECK amount >= 0.01 and
+//   CHECK that the type matches the accounts that are set:
+//   transfer = from + to, deposit = to only, withdraw = from only.
+
 model User {
-  id       Int       @id @default(autoincrement())
-  name     String
-  accounts Account[]
+  id         Int       @id @default(autoincrement())
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  firstname  String    @db.VarChar(255)
+  lastname   String    @db.VarChar(255)
+  middlename String?   @db.VarChar(255)
+  email      String    @unique
+  accounts   Account[]
 
   @@map("users")
 }
 
 model Account {
-  id       Int           @id @default(autoincrement())
-  userId   Int           @map("user_id")
-  currency String        @db.Char(3)
-  user     User          @relation(fields: [userId], references: [id])
-  outgoing Transaction[] @relation("from")
-  incoming Transaction[] @relation("to")
+  id            Int           @id @default(autoincrement())
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  accountNumber BigInt        @unique @default(autoincrement()) @map("account_number")
+  userId        Int           @map("user_id")
+  currency      String        @db.VarChar(3)
+  balance       Decimal       @default(0) @db.Decimal(16, 2)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  outgoing      Transaction[] @relation("from")
+  incoming      Transaction[] @relation("to")
 
+  @@index([userId])
   @@map("accounts")
 }
 
 model Transaction {
   id            Int               @id @default(autoincrement())
-  accountFromId Int?              @map("account_from")
-  accountToId   Int?              @map("account_to")
-  amount        Float
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  type          TransactionType
+  fromAccountId Int?              @map("from_account")
+  toAccountId   Int?              @map("to_account")
+  amount        Decimal           @db.Decimal(16, 2)
   status        TransactionStatus
-  parentId      Int?              @map("parent_id")
-  createdAt     DateTime          @map("created_at") @db.Timestamptz(3)
-  accountFrom   Account?          @relation("from", fields: [accountFromId], references: [id])
-  accountTo     Account?          @relation("to", fields: [accountToId], references: [id])
-  parent        Transaction?      @relation("parent", fields: [parentId], references: [id])
-  children      Transaction[]     @relation("parent")
+  fromAccount   Account?          @relation("from", fields: [fromAccountId], references: [id], onDelete: Restrict)
+  toAccount     Account?          @relation("to", fields: [toAccountId], references: [id], onDelete: Restrict)
 
+  @@index([fromAccountId])
+  @@index([toAccountId])
   @@map("transactions")
 }
 
+enum TransactionType {
+  transfer
+  deposit
+  withdraw
+
+  @@map("transaction_type")
+}
+
 enum TransactionStatus {
-  HELD
-  COMPLETED
-  FAILED
+  success
+  failed
+  refunded
 
   @@map("transaction_status")
 }
