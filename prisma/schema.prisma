@@ -1,6 +1,11 @@
+// moduleFormat and importFileExtension are set explicitly: otherwise Prisma
+// infers them from tsconfig.json, which is not there yet when the
+// Dockerfile runs `npm ci` (postinstall generate), and emits ".ts" imports.
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {

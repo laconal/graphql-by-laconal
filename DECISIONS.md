@@ -67,7 +67,9 @@ transactions) -->
 
 ## Database initialization
 
-Chosen: _not decided yet_
+Chosen: a one-off `migrate` service runs `prisma migrate deploy` before the
+app replicas start (`depends_on: service_completed_successfully`); the app
+itself never migrates (`docker-compose.yml`).
 
 <!-- OWNER: how and where migrations run, what happens when two replicas
 start at the same time, and how you would make them run exactly once -->
@@ -75,7 +77,10 @@ start at the same time, and how you would make them run exactly once -->
 
 ## Dockerfile
 
-Chosen: _not decided yet_
+Chosen: two stages on `node:24-alpine`: `build` (all dependencies, Prisma
+CLI, compiled app, also used by `migrate`) and `runtime` (production
+dependencies without optional ones, `dist`, user `node`); about 440 MB
+(`Dockerfile`).
 
 <!-- OWNER: what ends up in the final image and why; its size and start
 time -->
@@ -112,5 +117,14 @@ Chosen: `user(name:)` matches `name ILIKE '%text%'` with wildcards in the
 input escaped; one match is returned, an exact case-insensitive match wins
 over partial ones, several partial matches are an error, none is `null`
 (`src/wallet/application/wallet-read.service.ts`).
+
+<!-- OWNER: why this and not the alternatives, in your own words -->
+
+
+## Local environment
+
+Chosen: `docker compose` only; nginx is the one public port, app replicas
+are not published, the database is published on `127.0.0.1` only through
+`docker-compose.override.yml`; settings come from `.env` (`.env.example`).
 
 <!-- OWNER: why this and not the alternatives, in your own words -->

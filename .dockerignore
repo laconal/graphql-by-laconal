@@ -1,0 +1,14 @@
+.git
+.claude
+.DS_Store
+.env
+node_modules
+dist
+src/generated
+*.tsbuildinfo
+docker-compose*.yml
+Dockerfile
+.dockerignore
+nginx.conf
+Makefile
+*.md

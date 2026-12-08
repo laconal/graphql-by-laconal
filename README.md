@@ -13,17 +13,28 @@ Before submitting, answer every `<!-- OWNER: ... -->` block in
 ## Getting started
 
 ```bash
-make up     # docker compose up (database + app replicas behind nginx)
-make down   # stop and remove containers and volumes
+cp .env.example .env
+docker compose up -d --build --wait     # db, migrations, 2 app replicas, nginx
+docker compose exec app npm run db:seed # demo data (runs once)
 ```
 
-Locally, with `DATABASE_URL` pointing at PostgreSQL:
+The API is at `http://localhost:3000/graphql` (`APP_PORT` in `.env`).
+
+| Service   | What it does                              | Reachable from                         |
+|-----------|-------------------------------------------|----------------------------------------|
+| `nginx`   | entry point, balances the app replicas    | anywhere, port `APP_PORT`              |
+| `app`     | the backend, 2 replicas                   | the compose network only               |
+| `migrate` | `prisma migrate deploy`, then exits       | —                                      |
+| `db`      | PostgreSQL                                | the compose network; this machine on `127.0.0.1:DB_PORT` |
+
+`docker-compose.override.yml` holds the local-only part (the database port
+on `127.0.0.1`); `docker compose` applies it automatically. Tools run on the
+host (`npx prisma studio`, `psql`) use `DATABASE_URL` from `.env`.
 
 ```bash
-npm run build
-npm run db:migrate   # prisma migrate deploy
-npm run db:seed      # demo users, accounts and random transactions (once)
-npm run start:prod
+docker compose logs -f app   # backend logs
+docker compose down          # stop, keep the database volume
+docker compose down -v       # stop and delete the database
 ```
 
 

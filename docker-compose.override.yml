@@ -1,0 +1,8 @@
+# Local development, applied automatically by `docker compose up`.
+# The database is published on 127.0.0.1 only: tools on this machine
+# (psql, prisma, the seed script) can reach it, other hosts cannot.
+
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
